@@ -856,37 +856,113 @@ onScroll();
   });
 })();
 
-/* --- the oof itself: a tiny synth grunt, no audio file needed --- */
+/* --- the oof itself: a synthesized vocal grunt, no audio file needed ---
+   Modelled like a voice, not a beep: a glottal harmonic source whose pitch
+   pushes up for a split second then drops hard, pushed through three moving
+   formant filters (the resonances that make an "oo" sound like an "oo"),
+   plus a short chest thump and a breath of noise on the attack. Deeper,
+   shorter and throatier than a plain oscillator sweep. */
 var audioCtx = null;
+var oofWave = null;
 function playOof(pitchBump){
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === "suspended") audioCtx.resume();
     var t = audioCtx.currentTime;
-    var pitch = (0.94 + Math.random() * 0.14) * (1 + Math.min(pitchBump || 0, 8) * 0.03);
+    /* tight random variation so every oof lands like the same classic grunt;
+       combos nudge pitch up only slightly */
+    var pitch = (0.98 + Math.random() * 0.04) * (1 + Math.min(pitchBump || 0, 6) * 0.015);
+
+    /* glue everything with a compressor so the grunt punches as one sound */
+    var comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 8;
+    comp.attack.value = 0.002; comp.release.value = 0.12;
+    comp.connect(audioCtx.destination);
+
     var master = audioCtx.createGain();
     master.gain.setValueAtTime(0, t);
-    master.gain.linearRampToValueAtTime(0.85, t + 0.012);
-    master.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-    /* two formant filters give the sawtooth a throat, which is where the "oo" lives */
-    [520, 1050].forEach(function(freq, i){
-      var bp = audioCtx.createBiquadFilter();
-      bp.type = "bandpass"; bp.frequency.value = freq * pitch; bp.Q.value = i ? 4 : 2.2;
-      bp.connect(master);
+    master.gain.linearRampToValueAtTime(0.95, t + 0.006);
+    master.gain.setValueAtTime(0.95, t + 0.05);
+    master.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    master.connect(comp);
+
+    /* glottal source: harmonics rolling off like vocal folds, not a raw saw */
+    if(!oofWave){
+      var real = new Float32Array(25), imag = new Float32Array(25);
+      for(var n = 1; n < 25; n++){ imag[n] = 1 / Math.pow(n, 1.35); }
+      oofWave = audioCtx.createPeriodicWave(real, imag);
+    }
+    var voice = audioCtx.createGain();
+    voice.gain.value = 1;
+    /* a touch of saturation for grunt grit */
+    var shaper = audioCtx.createWaveShaper();
+    var curve = new Float32Array(256);
+    for(var i = 0; i < 256; i++){ var x = i / 128 - 1; curve[i] = Math.tanh(2.2 * x); }
+    shaper.curve = curve;
+    voice.connect(shaper);
+
+    /* pitch contour: quick push up, then the classic hard drop, ending in creak */
+    function gruntOsc(detuneCents, gainVal){
       var osc = audioCtx.createOscillator();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(215 * pitch, t);
-      osc.frequency.exponentialRampToValueAtTime(72 * pitch, t + 0.2);
-      osc.connect(bp); osc.start(t); osc.stop(t + 0.32);
+      osc.setPeriodicWave(oofWave);
+      osc.detune.value = detuneCents;
+      osc.frequency.setValueAtTime(146 * pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(168 * pitch, t + 0.035);
+      osc.frequency.exponentialRampToValueAtTime(74 * pitch, t + 0.19);
+      osc.frequency.exponentialRampToValueAtTime(58 * pitch, t + 0.25);
+      var g = audioCtx.createGain(); g.gain.value = gainVal;
+      osc.connect(g); g.connect(voice);
+      osc.start(t); osc.stop(t + 0.28);
+    }
+    gruntOsc(0, 1);
+    gruntOsc(7, 0.35); /* slight detune thickens the throat */
+
+    /* moving formants: mouth closes from an open "oh" into the tight "oo" */
+    var formants = [
+      {from: 470, to: 330, q: 5, gain: 1.0},
+      {from: 910, to: 660, q: 7, gain: 0.5},
+      {from: 2450, to: 1950, q: 9, gain: 0.16}
+    ];
+    formants.forEach(function(f){
+      var bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.Q.value = f.q;
+      bp.frequency.setValueAtTime(f.from * pitch, t);
+      bp.frequency.exponentialRampToValueAtTime(f.to * pitch, t + 0.2);
+      var g = audioCtx.createGain(); g.gain.value = f.gain;
+      shaper.connect(bp); bp.connect(g); g.connect(master);
     });
+    /* direct low path keeps the chest in the sound */
     var lp = audioCtx.createBiquadFilter();
-    lp.type = "lowpass"; lp.frequency.value = 420; lp.connect(master);
-    var sub = audioCtx.createOscillator();
-    sub.type = "triangle";
-    sub.frequency.setValueAtTime(150 * pitch, t);
-    sub.frequency.exponentialRampToValueAtTime(58 * pitch, t + 0.18);
-    sub.connect(lp); sub.start(t); sub.stop(t + 0.3);
-    master.connect(audioCtx.destination);
+    lp.type = "lowpass"; lp.frequency.value = 340;
+    var lpGain = audioCtx.createGain(); lpGain.gain.value = 0.55;
+    shaper.connect(lp); lp.connect(lpGain); lpGain.connect(master);
+
+    /* chest thump: the body hit underneath the voice */
+    var thump = audioCtx.createOscillator();
+    thump.type = "sine";
+    thump.frequency.setValueAtTime(104 * pitch, t);
+    thump.frequency.exponentialRampToValueAtTime(54 * pitch, t + 0.13);
+    var thumpGain = audioCtx.createGain();
+    thumpGain.gain.setValueAtTime(0.5, t);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    thump.connect(thumpGain); thumpGain.connect(master);
+    thump.start(t); thump.stop(t + 0.16);
+
+    /* breath noise on the attack, the little puff before the grunt */
+    var noiseLen = Math.floor(audioCtx.sampleRate * 0.09);
+    var noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+    var data = noiseBuf.getChannelData(0);
+    for(var j = 0; j < noiseLen; j++){ data[j] = (Math.random() * 2 - 1) * (1 - j / noiseLen); }
+    var noise = audioCtx.createBufferSource(); noise.buffer = noiseBuf;
+    var noiseBp = audioCtx.createBiquadFilter();
+    noiseBp.type = "bandpass"; noiseBp.Q.value = 1.1;
+    noiseBp.frequency.setValueAtTime(760 * pitch, t);
+    noiseBp.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.08);
+    var noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.16, t);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
+    noise.connect(noiseBp); noiseBp.connect(noiseGain); noiseGain.connect(master);
+    noise.start(t);
   }catch(e){ /* sound is a bonus, never a blocker */ }
 }
 
