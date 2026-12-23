@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Roblox Archaeology: Trends Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ec; --panel:#ffffff; --panel2:#ece9e0; --ink:#16161a; --muted:#5c5c66;
+  --line:#d9d5c9; --red:#e2231a; --red-ink:#ffffff; --chip:#ece9e0;
+  --tycoon:#e8a13a; --obby:#2e9e6b; --sim:#3a7bd5; --anime:#e05a9a; --battle:#e2231a; --rng:#7b5cd6;
+  --shadow:6px 6px 0 rgba(22,22,26,.9);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101014; --panel:#1a1a20; --panel2:#23232b; --ink:#f2f0e9; --muted:#a7a5b0;
+    --line:#33333e; --red:#ff3b30; --chip:#23232b;
+    --shadow:6px 6px 0 rgba(0,0,0,.85);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important; animation:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:40px}
+a{color:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 20px 72px}
+h1,h2,h3{font-family:"Bricolage Grotesque","Archivo",sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(1.7rem,4.5vw,2.4rem);font-weight:800;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:1.05rem;max-width:62ch}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* hero */
+.repo-chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border:2px solid var(--ink);
+  border-radius:999px;text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:.82rem;background:var(--panel)}
+.repo-chip .dot{width:9px;height:9px;background:var(--red);border-radius:2px;transform:rotate(12deg)}
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(2.6rem,8vw,4.6rem);font-weight:800;letter-spacing:-.02em;margin:18px 0 10px}
+.hero h1 .tilt{display:inline-block;width:.62em;height:.62em;background:var(--red);border-radius:.08em;
+  transform:rotate(14deg);vertical-align:baseline;margin:0 .06em;position:relative}
+.hero h1 .tilt::after{content:"";position:absolute;inset:34%;background:var(--bg);border-radius:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 6px}
+.stat{background:var(--panel);border:2px solid var(--ink);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(1.5rem,4vw,2.1rem);line-height:1}
+.stat span{display:block;color:var(--muted);font-size:.88rem;margin-top:6px}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}}
+
+/* sections */
+section{margin-top:56px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-num{font-family:"IBM Plex Mono",monospace;color:var(--red);font-weight:600}
+.card{background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-top:18px}
+.note{color:var(--muted);font-size:.9rem}
+.note a{text-decoration:underline;text-underline-offset:3px}
+
+/* time machine */
+.tm-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.tm-year{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(3rem,9vw,4.6rem);font-weight:800;line-height:.95}
+.tm-era{font-size:1.15rem;font-weight:700}
+.tm-era-sub{color:var(--muted);max-width:46ch}
+.play-btn{background:var(--red);color:var(--red-ink);border:2px solid var(--ink);border-radius:999px;
+  padding:10px 20px;font-weight:700;box-shadow:4px 4px 0 rgba(22,22,26,.9)}
+.play-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(22,22,26,.9)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);cursor:pointer;margin:6px 0 2px}
+.year-ticks{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
+.bars{margin-top:20px;display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:12px}
+.bar-row .gname{font-weight:600;font-size:.95rem}
+.bar-track{height:26px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px;transition:width .45s ease;min-width:0}
+.bar-val{font-family:"IBM Plex Mono",monospace;text-align:right;font-weight:600}
+.tm-verdict{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px;font-size:1rem}
+.tm-verdict b{color:var(--red)}
+@media(max-width:520px){.bar-row{grid-template-columns:92px 1fr 38px;gap:8px}.bar-row .gname{font-size:.86rem}}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{border:2px solid var(--ink);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chip .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+
+/* svg chart */
+.chart-box{margin-top:10px}
+.chart-box svg{width:100%;height:auto;display:block}
+.axis-text{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--muted)}
+.grid-line{stroke:var(--line);stroke-width:1}
+.series-line{fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.end-label{font-family:"Archivo",sans-serif;font-size:13px;font-weight:700}
+
+/* growth */
+.growth{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;align-items:end;margin-top:22px;min-height:230px}
+.gcol{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.gbar{width:100%;max-width:64px;background:var(--sim);border:2px solid var(--ink);border-radius:8px 8px 0 0;transition:height .5s ease}
+.gcol.hot .gbar{background:var(--red)}
+.gval{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.86rem}
+.gyear{font-family:"IBM Plex Mono",monospace;color:var(--muted);font-size:.82rem}
+@media(max-width:640px){.growth{gap:5px}.gval{font-size:.72rem}.gyear{font-size:.7rem}}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);padding:8px 16px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* verdict */
+.verdict-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media(max-width:680px){.verdict-grid{grid-template-columns:1fr}}
+.vcard{background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:20px}
+.vcard h3{font-size:1.25rem;margin-bottom:8px}
+.vcard .big{font-family:"Bricolage Grotesque",sans-serif;font-size:2.2rem;font-weight:800;line-height:1}
+.vcard p{color:var(--muted);margin:10px 0 0}
+
+/* avatar */
+.avatar-stage{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center;margin-top:8px}
+@media(max-width:600px){.avatar-stage{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.avatar-stage svg{width:190px;height:230px}
+.avatar-info h3{font-size:1.6rem;margin-bottom:8px}
+.avatar-info p{color:var(--muted);margin:0;max-width:52ch}
+
+/* words */
+.word-cloud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.word{border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:12px;padding:8px 16px;
+  font-family:"Bricolage Grotesque",sans-serif;font-weight:700;box-shadow:3px 3px 0 rgba(22,22,26,.85)}
+.word[aria-pressed="true"]{background:var(--red);color:#fff}
+.word-info{margin-top:18px;background:var(--panel2);border-radius:14px;padding:18px}
+.word-info h3{font-size:1.3rem;margin-bottom:6px}
+.word-info p{margin:0;color:var(--muted)}
+
+/* predictor */
+.pick-label{font-weight:700;margin:18px 0 2px}
+.pick-label:first-child{margin-top:4px}
+.roll-btn{margin-top:22px;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:999px;
+  padding:13px 28px;font-weight:800;font-size:1.05rem;box-shadow:4px 4px 0 rgba(22,22,26,.9)}
+.roll-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(22,22,26,.9)}
+.idea{margin-top:22px;border:2px dashed var(--ink);border-radius:16px;padding:20px;display:none}
+.idea.show{display:block}
+.idea .idea-name{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(1.6rem,5vw,2.3rem);font-weight:800;line-height:1.1}
+.score-track{height:20px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:14px 0 6px}
+.score-fill{height:100%;background:var(--red);border-radius:6px;transition:width .6s ease;width:0}
+.idea p{color:var(--muted);margin:8px 0 0}
+
+/* timeline */
+.timeline{margin-top:20px;border-left:3px solid var(--ink);padding-left:22px;display:grid;gap:20px}
+.tl-item{position:relative}
+.tl-item::before{content:"";position:absolute;left:-31px;top:5px;width:13px;height:13px;background:var(--red);
+  border:2px solid var(--ink);border-radius:3px;transform:rotate(12deg)}
+.tl-year{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--red)}
+.tl-item h3{font-size:1.12rem;display:inline;margin-left:8px}
+.tl-item p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+
+footer{margin-top:64px;border-top:2px solid var(--line);padding-top:22px;color:var(--muted);font-size:.92rem}
+footer a{text-decoration:underline;text-underline-offset:3px}
+footer ul{padding-left:18px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <a class="repo-chip" href="https://github.com/rajnyandini/roblox-trends-analysis" target="_blank" rel="noopener"><span class="dot"></span>rajnyandini / roblox-trends-analysis</a>
+    <h1 aria-label="Roblox Archaeology">Roblox<br>Archae<span class="tilt" aria-hidden="true"></span>logy</h1>
+    <p class="lede">Digging through 20 years of Roblox: which genres ruled each era, when the platform exploded, how avatars changed, and what the next trend might look like. Built from the datasets in your repo, checked against what actually happened.</p>
+    <div class="stats">
+      <div class="stat"><b>2006</b><span>Roblox launches to the public on 1 September, with Studio alongside it</span></div>
+      <div class="stat"><b>151.5M</b><span>daily players in Q3 2025, the biggest quarter in Roblox history</span></div>
+      <div class="stat"><b>25.8M</b><span>people in one game at once: Steal a Brainrot, October 2025, a world record</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="tm-h">
+    <div class="sec-head"><span class="sec-num">01</span><h2 id="tm-h">The genre time machine</h2></div>
+    <p class="lede">Drag the year. The bars use the popularity index from your <span class="mono">genre_trends.csv</span>, so 100 means "peak era energy", not a player count.</p>
+    <div class="card">
+      <div class="tm-top">
+        <div>
+          <div class="tm-year" id="tmYear">2018</div>
+          <div class="tm-era" id="tmEra">The Simulator era</div>
+          <p class="tm-era-sub" id="tmEraSub"></p>
+        </div>
+        <button class="play-btn" id="playBtn" type="button">Play 2012 to 2026</button>
+      </div>
+      <input type="range" id="yearSlider" min="2012" max="2026" step="1" value="2018" aria-label="Year">
+      <div class="year-ticks"><span>2012</span><span>2016</span><span>2020</span><span>2024</span><span>2026</span></div>
+      <div class="bars" id="genreBars"></div>
+      <p class="tm-verdict" id="tmVerdict"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="race-h">
+    <div class="sec-head"><span class="sec-num">02</span><h2 id="race-h">Every genre, one race</h2></div>
+    <p class="lede">The same dataset as a line chart, like your original matplotlib plot, except you can tap genres on and off. Notice the pattern: no genre stays king for more than about four years.</p>
+    <div class="card">
+      <div class="chips" id="genreChips" role="group" aria-label="Toggle genres"></div>
+      <div class="chart-box" id="raceChart"></div>
+      <p class="note">Popularity index from <span class="mono">data/genre_trends.csv</span> in the repo. Values above 100 (Simulator 120 in 2020, Battlegrounds 110 in 2026) are the dataset saying "bigger than the old peak".</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="growth-h">
+    <div class="sec-head"><span class="sec-num">03</span><h2 id="growth-h">When Roblox exploded</h2></div>
+    <p class="lede">Average daily players, in millions. Two jumps tell the story: lockdown in 2020, and the viral-games wave of 2025.</p>
+    <div class="card">
+      <div class="seg" role="group" aria-label="Growth data version">
+        <button type="button" id="segUpdated" aria-pressed="true">Updated data</button>
+        <button type="button" id="segRepo" aria-pressed="false">Repo original</button>
+      </div>
+      <div class="growth" id="growthChart"></div>
+      <p class="note" id="growthNote"></p>
+    </div>
+    <div class="verdict-grid">
+      <div class="vcard">
+        <div class="big">+85%</div>
+        <h3>The 2020 jump</h3>
+        <p>Daily players went from 17.6M to 32.6M in one year as school and hangouts moved online. Adopt Me! and Brookhaven RP became the social spaces of lockdown.</p>
+      </div>
+      <div class="vcard">
+        <div class="big">+53%</div>
+        <h3>The 2025 jump</h3>
+        <p>Grow a Garden peaked at 22.4M players at once in August 2025, then Steal a Brainrot beat it with 25.8M in October. Two simple loop games did what no AAA launch ever had.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="model-h">
+    <div class="sec-head"><span class="sec-num">04</span><h2 id="model-h">Your model vs reality</h2></div>
+    <p class="lede">The most interesting finding in the repo: the dataset predicted tycoons would be basically dead by 2026. Reality disagreed.</p>
+    <div class="verdict-grid">
+      <div class="vcard">
+        <div class="big">5 / 100</div>
+        <h3>What the dataset said</h3>
+        <p>Tycoon popularity falls every checkpoint from 100 in 2014 to just 5 in 2026. On paper, the genre that built early Roblox was finished.</p>
+      </div>
+      <div class="vcard">
+        <div class="big">39%</div>
+        <h3>What actually happened</h3>
+        <p>In November 2026, Simulation games (tycoons and incremental simulators) filled 39% of Roblox's main charts, and tycoons were rising again: 16% of chart games made in 2026, up from 7% of older ones. The loop never died, it just got new costumes like Steal a Brainrot.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px">Chart snapshot from 6 November 2026, 919 chart games read across Roblox's charts. Source linked below.</p>
+  </section>
+
+  <section aria-labelledby="avatar-h">
+    <div class="sec-head"><span class="sec-num">05</span><h2 id="avatar-h">Avatar culture, in four bodies</h2></div>
+    <p class="lede">Tap each era. The avatar went from a six-block toy to a fashion identity people spend real money on.</p>
+    <div class="card">
+      <div class="chips" id="avatarChips" role="group" aria-label="Avatar eras"></div>
+      <div class="avatar-stage">
+        <div id="avatarFigure" aria-hidden="true"></div>
+        <div class="avatar-info">
+          <h3 id="avatarTitle"></h3>
+          <p id="avatarText"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="words-h">
+    <div class="sec-head"><span class="sec-num">06</span><h2 id="words-h">Words that sell a game</h2></div>
+    <p class="lede">Your repo asked what words dominate Roblox titles. In 2026 the answer is short, shouty and copyable. Tap a word.</p>
+    <div class="card">
+      <div class="word-cloud" id="wordCloud"></div>
+      <div class="word-info">
+        <h3 id="wordTitle"></h3>
+        <p id="wordText"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="predict-h">
+    <div class="sec-head"><span class="sec-num">07</span><h2 id="predict-h">Predict the next trend</h2></div>
+    <p class="lede">Can trends be predicted? Sort of: every hit since 2018 mixes a simple loop, a collectible and a reason to show off to friends. Pick ingredients and roll your 2027 hit.</p>
+    <div class="card">
+      <p class="pick-label">1. The loop</p>
+      <div class="chips" id="pickLoop"></div>
+      <p class="pick-label">2. The hook</p>
+      <div class="chips" id="pickHook"></div>
+      <p class="pick-label">3. The social twist</p>
+      <div class="chips" id="pickSocial"></div>
+      <button class="roll-btn" id="rollBtn" type="button">Roll my trend</button>
+      <div class="idea" id="ideaBox" aria-live="polite">
+        <div class="idea-name" id="ideaName"></div>
+        <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+        <div class="mono" id="scoreLabel"></div>
+        <p id="ideaWhy"></p>
+        <p class="note">Toy score from the genre momentum in your dataset plus the 2026 title-word research. A real forecast would need live chart data, which is exactly the next step for this project.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="tl-h">
+    <div class="sec-head"><span class="sec-num">08</span><h2 id="tl-h">The dig site: key layers</h2></div>
+    <div class="timeline">
+      <div class="tl-item"><span class="tl-year">2006</span><h3>Roblox launches</h3><p>David Baszucki and Erik Cassel open the platform on 1 September. Blocky worlds, tiny community, building first.</p></div>
+      <div class="tl-item"><span class="tl-year">2012</span><h3>Mobile arrives</h3><p>iOS launch in December, Android in 2014. Roblox stops being a PC hobby and becomes a pocket one. Tycoons and obbies rule.</p></div>
+      <div class="tl-item"><span class="tl-year">2013</span><h3>DevEx: creators get paid</h3><p>From October, creators can turn earned Robux into real money. Making games becomes a job, and quality jumps.</p></div>
+      <div class="tl-item"><span class="tl-year">2016</span><h3>Tix removed, R15 arrives</h3><p>The free Tickets currency is retired, leaving Robux as the single currency. Avatars gain joints and start to move properly.</p></div>
+      <div class="tl-item"><span class="tl-year">2019</span><h3>UGC era begins</h3><p>Select creators start publishing their own avatar items. Fashion becomes an economy, not just a catalog.</p></div>
+      <div class="tl-item"><span class="tl-year">2020</span><h3>Lockdown boom</h3><p>Daily players jump 85%. Brookhaven RP launches and goes on to become the most-visited experience ever, past 69 billion visits by late 2025.</p></div>
+      <div class="tl-item"><span class="tl-year">2023</span><h3>Consoles and VR</h3><p>PlayStation and Meta Quest versions land, pushing Roblox further from "kids game" toward "platform".</p></div>
+      <div class="tl-item"><span class="tl-year">2025</span><h3>The record year</h3><p>Grow a Garden, then Steal a Brainrot, break all-time concurrent player records for any video game. Simple loops, massive audiences.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>How this was built.</b> Genre scores come from <span class="mono">genre_trends.csv</span> in your repo and are a relative index, not measured player counts. Player numbers are Roblox's reported average daily active users. Snapshot date: 23 December 2026.</p>
+    <ul>
+      <li>Your project: <a href="https://github.com/rajnyandini/roblox-trends-analysis" target="_blank" rel="noopener">github.com/rajnyandini/roblox-trends-analysis</a></li>
+      <li>Daily players by year: <a href="https://www.virtwave.com/industry-news/roblox-statistics" target="_blank" rel="noopener">Roblox statistics, compiled from Roblox filings</a></li>
+      <li>2026 genre charts: <a href="https://clipclip.io/guides/roblox-game-genres" target="_blank" rel="noopener">919 chart games analysed, November 2026</a></li>
+      <li>Title words in 2026: <a href="https://bloxfa.st/guides/roblox-game-ideas-2026" target="_blank" rel="noopener">Roblox game ideas research, November 2026</a></li>
+      <li>Concurrent player records: <a href="https://en.wikipedia.org/wiki/List_of_Roblox_games_by_peak_concurrent_users" target="_blank" rel="noopener">List of Roblox games by peak concurrent users</a></li>
+      <li>Platform history: <a href="https://beebom.com/when-was-roblox-made" target="_blank" rel="noopener">History of Roblox, year by year</a></li>
+    </ul>
+    <p>Next dig for the repo: replace the hand-made genre index with real chart snapshots over time, then test whether title words actually predict a hit.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- data: single source, from the repo CSVs ---------- */
+var GENRES = [
+  {key:"tycoon",       name:"Tycoon",       color:"var(--tycoon)", hex:"#e8a13a"},
+  {key:"obby",         name:"Obby",         color:"var(--obby)",   hex:"#2e9e6b"},
+  {key:"simulator",    name:"Simulator",    color:"var(--sim)",    hex:"#3a7bd5"},
+  {key:"anime",        name:"Anime",        color:"var(--anime)",  hex:"#e05a9a"},
+  {key:"battlegrounds",name:"Battlegrounds",color:"var(--battle)", hex:"#e2231a"},
+  {key:"rng",          name:"RNG",          color:"var(--rng)",    hex:"#7b5cd6"}
+];
+var GENRE_DATA = [ /* year, tycoon, obby, simulator, anime, battlegrounds, rng */
+  [2012,80,70,0,0,0,0],[2014,100,90,0,0,0,0],[2016,70,100,10,0,0,0],[2018,40,70,100,10,0,0],
+  [2020,20,50,120,40,0,0],[2022,10,30,90,80,50,0],[2024,5,20,50,90,100,60],[2026,5,10,30,80,110,100]
+];
+var ERAS = {
+  2012:{era:"The Tycoon era", sub:"Roblox lands on iOS. Building a little factory that prints money is the whole game, and it works.", verdict:"Tycoons lead because they were easy to build and satisfying to watch grow."},
+  2014:{era:"Tycoons peak, obbies chase", sub:"Android arrives in 2014. Short, hard obstacle courses fit phone sessions perfectly.", verdict:"Two genres, one idea: simple rules anyone can learn in ten seconds."},
+  2016:{era:"The Obby era", sub:"Tix are removed, R15 avatars arrive, and Mega Fun Obby style courses are everywhere.", verdict:"Obbies hit 100. Simulators appear at 10, quietly loading the next era."},
+  2018:{era:"The Simulator era", sub:"Click, earn, upgrade, repeat. Pet and mining simulators turn grinding into the main event.", verdict:"Simulators jump from 10 to 100 in two years, the fastest takeover in the dataset."},
+  2020:{era:"Lockdown: simulators plus roleplay", sub:"Daily players jump 85%. Brookhaven RP and Adopt Me! become hangout spaces, not just games.", verdict:"Simulator peaks at 120, the highest score in the dataset. Anime starts climbing."},
+  2022:{era:"The Anime rise", sub:"Blox Fruits style anime RPGs bring older players and serious grinding. Battlegrounds fighters appear.", verdict:"Anime hits 80 and Battlegrounds enters at 50. The old kings are fading fast."},
+  2024:{era:"The Battlegrounds era", sub:"Anime fighting arenas with combo moves dominate. RNG games like Sol's RNG turn luck into content.", verdict:"Battlegrounds takes the crown at 100. RNG is the new genre to watch at 60."},
+  2026:{era:"RNG and Battlegrounds, on paper", sub:"Your dataset ends with Battlegrounds 110 and RNG 100. Real 2026 charts add a plot twist: tycoons came back.", verdict:"The index says RNG and Battlegrounds. Reality says simulation loops never left. See section 04."}
+};
+function genreValueAt(year, idx){
+  var d = GENRE_DATA;
+  if(year <= d[0][0]) return d[0][idx+1];
+  for(var i=1;i<d.length;i++){
+    if(year <= d[i][0]){
+      var t = (year - d[i-1][0]) / (d[i][0] - d[i-1][0]);
+      return d[i-1][idx+1] + t * (d[i][idx+1] - d[i-1][idx+1]);
+    }
+  }
+  return d[d.length-1][idx+1];
+}
+function nearestEra(year){
+  var best = 2012, bd = 1e9;
+  Object.keys(ERAS).forEach(function(y){ var dd = Math.abs(year - y); if(dd < bd){ bd = dd; best = +y; } });
+  return best;
+}
+
+/* ---------- time machine ---------- */
+var slider = document.getElementById("yearSlider");
+var barsEl = document.getElementById("genreBars");
+function renderYear(year){
+  document.getElementById("tmYear").textContent = year;
+  var era = ERAS[nearestEra(year)];
+  document.getElementById("tmEra").textContent = era.era;
+  document.getElementById("tmEraSub").textContent = era.sub;
+  document.getElementById("tmVerdict").innerHTML = "<b>Reading the layer:</b> " + era.verdict;
+  var rows = GENRES.map(function(g,i){ return {g:g, v:genreValueAt(year,i)}; })
+                   .sort(function(a,b){ return b.v - a.v; });
+  barsEl.innerHTML = rows.map(function(r){
+    var pct = Math.min(100, r.v / 120 * 100);
+    return '<div class="bar-row"><span class="gname">' + r.g.name + '</span>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + r.g.color + '"></div></div>' +
+      '<span class="bar-val">' + Math.round(r.v) + '</span></div>';
+  }).join("");
+}
+slider.addEventListener("input", function(){ stopPlay(); renderYear(+slider.value); });
+var playTimer = null;
+var playBtn = document.getElementById("playBtn");
+function stopPlay(){ if(playTimer){ clearInterval(playTimer); playTimer = null; playBtn.textContent = "Play 2012 to 2026"; } }
+playBtn.addEventListener("click", function(){
+  if(playTimer){ stopPlay(); return; }
+  var y = 2012; slider.value = y; renderYear(y);
+  playBtn.textContent = "Pause";
+  playTimer = setInterval(function(){
+    y += 1;
+    if(y > 2026){ stopPlay(); return; }
+    slider.value = y; renderYear(y);
+  }, 650);
+});
+renderYear(2018);
+
+/* ---------- genre race chart ---------- */
+var active = {}; GENRES.forEach(function(g){ active[g.key] = true; });
+var chipsEl = document.getElementById("genreChips");
+chipsEl.innerHTML = GENRES.map(function(g){
+  return '<button type="button" class="chip" data-genre="' + g.key + '" aria-pressed="true">' +
+    '<span class="sw" style="background:' + g.hex + '"></span>' + g.name + '</button>';
+}).join("");
+chipsEl.addEventListener("click", function(e){
+  var btn = e.target.closest("[data-genre]"); if(!btn) return;
+  var k = btn.getAttribute("data-genre");
+  active[k] = !active[k];
+  btn.setAttribute("aria-pressed", String(active[k]));
+  drawRace();
+});
+function drawRace(){
+  var W = 920, H = 380, L = 46, R = 150, T = 18, B = 40;
+  var iw = W - L - R, ih = H - T - B, ymax = 120;
+  function X(year){ return L + (year - 2012) / (2026 - 2012) * iw; }
+  function Y(v){ return T + ih - v / ymax * ih; }
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Line chart of genre popularity index from 2012 to 2026">';
+  [0,40,80,120].forEach(function(v){
+    s += '<line class="grid-line" x1="' + L + '" y1="' + Y(v) + '" x2="' + (W-R) + '" y2="' + Y(v) + '"/>' +
+         '<text class="axis-text" x="' + (L-8) + '" y="' + (Y(v)+4) + '" text-anchor="end">' + v + '</text>';
+  });
+  GENRE_DATA.forEach(function(row){
+    s += '<text class="axis-text" x="' + X(row[0]) + '" y="' + (H-14) + '" text-anchor="middle">' + row[0] + '</text>';
+  });
+  GENRES.forEach(function(g,i){
+    if(!active[g.key]) return;
+    var pts = GENRE_DATA.map(function(row){ return X(row[0]).toFixed(1) + "," + Y(row[i+1]).toFixed(1); }).join(" ");
+    s += '<polyline class="series-line" stroke="' + g.hex + '" points="' + pts + '"/>';
+    GENRE_DATA.forEach(function(row){
+      s += '<circle cx="' + X(row[0]) + '" cy="' + Y(row[i+1]) + '" r="4" fill="' + g.hex + '"/>';
+    });
+    var last = GENRE_DATA[GENRE_DATA.length-1][i+1];
+    s += '<text class="end-label" x="' + (W-R+12) + '" y="' + (Y(last)+5) + '" fill="' + g.hex + '">' + g.name + ' ' + last + '</text>';
+  });
+  s += "</svg>";
+  document.getElementById("raceChart").innerHTML = s;
+}
+drawRace();
+
+/* ---------- growth chart ---------- */
+var GROWTH_UPDATED = [[2018,12.0],[2019,17.6],[2020,32.6],[2021,45.5],[2022,56.0],[2023,68.4],[2024,82.9],[2025,127]];
+var GROWTH_REPO    = [[2018,12],[2019,17],[2020,32],[2021,45],[2022,56],[2023,70],[2024,88]];
+var growthEl = document.getElementById("growthChart");
+var growthNote = document.getElementById("growthNote");
+function drawGrowth(data, note){
+  var max = 130;
+  growthEl.style.gridTemplateColumns = "repeat(" + data.length + ",1fr)";
+  growthEl.innerHTML = data.map(function(d){
+    var h = Math.max(4, d[1] / max * 190);
+    var hot = (d[0] === 2020 || d[0] === 2025) ? " hot" : "";
+    return '<div class="gcol' + hot + '"><span class="gval">' + d[1] + 'M</span>' +
+      '<div class="gbar" style="height:' + h + 'px"></div><span class="gyear">' + d[0] + '</span></div>';
+  }).join("");
+  growthNote.innerHTML = note;
+}
+var segU = document.getElementById("segUpdated"), segR = document.getElementById("segRepo");
+function setGrowth(updated){
+  segU.setAttribute("aria-pressed", String(updated));
+  segR.setAttribute("aria-pressed", String(!updated));
+  if(updated){
+    drawGrowth(GROWTH_UPDATED, "Annual average daily players from Roblox filings. Your repo ended at 2024; 2025 is the year Grow a Garden and Steal a Brainrot broke concurrent records, and Q3 2025 alone averaged 151.5M daily players.");
+  } else {
+    drawGrowth(GROWTH_REPO, "Exactly as in <span class='mono'>roblox_growth.csv</span>. Close, but 2024 shows 88M, which matches the Q3 2024 peak quarter (88.9M) rather than the full-year average of 82.9M. A classic archaeology find: right number, wrong label.");
+  }
+}
+segU.addEventListener("click", function(){ setGrowth(true); });
+segR.addEventListener("click", function(){ setGrowth(false); });
+setGrowth(true);
+
+/* ---------- avatar eras ---------- */
+var AVATARS = [
+  {id:"r6", label:"R6, the classic", title:"R6: six blocks, pure toy (2006)",
+   text:"Head, torso, two arms, two legs. No joints, no knees, a walk like a happy fridge. Everyone looked the same, so identity came from hats and gear. The bacon hair and noob look live here.",
+   fig:'<rect x="70" y="18" width="50" height="46" rx="6" fill="#f5cd30"/><rect x="58" y="68" width="74" height="72" rx="6" fill="#2e9e6b"/><rect x="24" y="68" width="30" height="72" rx="6" fill="#f5cd30"/><rect x="136" y="68" width="30" height="72" rx="6" fill="#f5cd30"/><rect x="62" y="144" width="30" height="74" rx="6" fill="#3a7bd5"/><rect x="98" y="144" width="30" height="74" rx="6" fill="#3a7bd5"/>'},
+  {id:"r15", label:"R15, joints arrive", title:"R15: fifteen parts (2016)",
+   text:"Elbows, knees and a waist. Animations get smooth, emotes become a language, and games can finally do proper combat moves. This is the body most modern Roblox games are built for.",
+   fig:'<rect x="72" y="16" width="46" height="44" rx="10" fill="#f5cd30"/><rect x="64" y="64" width="62" height="40" rx="8" fill="#e05a9a"/><rect x="66" y="106" width="58" height="30" rx="8" fill="#e05a9a"/><rect x="30" y="66" width="26" height="38" rx="8" fill="#f5cd30" transform="rotate(14 43 85)"/><rect x="22" y="104" width="24" height="36" rx="8" fill="#f5cd30" transform="rotate(-10 34 122)"/><rect x="134" y="66" width="26" height="38" rx="8" fill="#f5cd30" transform="rotate(-14 147 85)"/><rect x="144" y="104" width="24" height="36" rx="8" fill="#f5cd30" transform="rotate(10 156 122)"/><rect x="66" y="140" width="26" height="40" rx="8" fill="#23232b"/><rect x="98" y="140" width="26" height="40" rx="8" fill="#23232b"/><rect x="64" y="182" width="26" height="40" rx="8" fill="#23232b"/><rect x="100" y="182" width="26" height="40" rx="8" fill="#23232b"/>'},
+  {id:"rthro", label:"Rthro, almost human", title:"Rthro: realistic proportions (2018)",
+   text:"Taller, slimmer, more human. Players were split: some loved it, many said it looked uncanny. It quietly opened the door to brands and older players who wanted less toy, more character.",
+   fig:'<circle cx="95" cy="34" r="20" fill="#e8b08a"/><rect x="76" y="56" width="38" height="58" rx="14" fill="#3a7bd5"/><rect x="50" y="60" width="18" height="66" rx="9" fill="#e8b08a" transform="rotate(8 59 93)"/><rect x="122" y="60" width="18" height="66" rx="9" fill="#e8b08a" transform="rotate(-8 131 93)"/><rect x="78" y="116" width="16" height="100" rx="8" fill="#23232b"/><rect x="97" y="116" width="16" height="100" rx="8" fill="#23232b"/>'},
+  {id:"ugc", label:"UGC fashion era", title:"UGC: players design the look (2019 to now)",
+   text:"Creators publish their own hair, accessories and layered clothing, and earn from them. Avatars became outfits, outfits became identity, and identity became an economy. Dress to Impress is this era as a game.",
+   fig:'<rect x="68" y="8" width="54" height="26" rx="12" fill="#7b5cd6"/><rect x="72" y="28" width="46" height="42" rx="10" fill="#f5cd30"/><rect x="60" y="74" width="70" height="58" rx="12" fill="#e2231a"/><rect x="26" y="76" width="28" height="58" rx="10" fill="#f5cd30" transform="rotate(18 40 105)"/><rect x="136" y="76" width="28" height="58" rx="10" fill="#f5cd30" transform="rotate(-32 150 105)"/><rect x="66" y="136" width="26" height="82" rx="8" fill="#16161a"/><rect x="98" y="136" width="26" height="82" rx="8" fill="#16161a"/><circle cx="168" cy="66" r="10" fill="#e8a13a"/>'}
+];
+var avatarChips = document.getElementById("avatarChips");
+avatarChips.innerHTML = AVATARS.map(function(a,i){
+  return '<button type="button" class="chip" data-avatar="' + i + '" aria-pressed="' + (i===0) + '">' + a.label + '</button>';
+}).join("");
+function showAvatar(i){
+  var a = AVATARS[i];
+  document.getElementById("avatarFigure").innerHTML =
+    '<svg viewBox="0 0 190 230" role="img" aria-label="' + a.title + '">' + a.fig + '</svg>';
+  document.getElementById("avatarTitle").textContent = a.title;
+  document.getElementById("avatarText").textContent = a.text;
+  avatarChips.querySelectorAll("[data-avatar]").forEach(function(b){
+    b.setAttribute("aria-pressed", String(+b.getAttribute("data-avatar") === i));
+  });
+}
+avatarChips.addEventListener("click", function(e){
+  var btn = e.target.closest("[data-avatar]"); if(btn) showAvatar(+btn.getAttribute("data-avatar"));
+});
+showAvatar(0);
+
+/* ---------- title words ---------- */
+var WORDS = [
+  {w:"Anime", size:"2rem", text:"The most common word in the titles of new hit games in late 2026. It promises powers, transformations and a fandom the player already loves, before they even click."},
+  {w:"Steal", size:"1.8rem", text:"The Steal a Brainrot effect. By November 2026, 68 new chart games had Steal in the title and 7 became hits. One verb tells you the whole loop: take, defend, repeat."},
+  {w:"+1", size:"1.7rem", text:"Plus-one games promise progress every second: +1 Speed, +1 Strength. The number in the title is the tutorial. Incremental simulators were 19 of the 98 up-and-coming games in November 2026."},
+  {w:"RNG", size:"1.6rem", text:"Luck as a genre. Roll for a rare aura, show it off, roll again. Your dataset has RNG climbing from 0 to 100 between 2022 and 2026, and real charts agree it is still rising."},
+  {w:"Simulator", size:"1.5rem", text:"The old reliable. A third of chart games in 2026 were simulators of some kind. The word is crowded, but players know exactly what they are getting."},
+  {w:"Tycoon", size:"1.5rem", text:"The comeback word. Tycoons were 8 of the 40 biggest new games of 2026 after years of being written off, including in your dataset."},
+  {w:"Ragdoll", size:"1.4rem", text:"The newest wave: 16 of 107 chart games made in one 30-day window in late 2026 had ragdoll physics as the joke. Silly physics clips travel well on short video."},
+  {w:"RP", size:"1.4rem", text:"Roleplay, the Brookhaven formula. No win condition, just a house, a car and friends. Still the most-visited genre on the platform by lifetime visits."},
+  {w:"Obby", size:"1.3rem", text:"The 2016 king, now a smaller slice: about 4% of chart players in late 2026. Tower obbies keep it alive as a quick, clip-friendly challenge."},
+  {w:"Evolution", size:"1.3rem", text:"Start tiny, end huge. Evolution titles borrow the simulator loop and add a before-and-after screenshot players love to share."}
+];
+var wordCloud = document.getElementById("wordCloud");
+wordCloud.innerHTML = WORDS.map(function(x,i){
+  return '<button type="button" class="word" data-word="' + i + '" aria-pressed="' + (i===0) +
+    '" style="font-size:' + x.size + '">' + x.w + '</button>';
+}).join("");
+function showWord(i){
+  document.getElementById("wordTitle").textContent = '"' + WORDS[i].w + '"';
+  document.getElementById("wordText").textContent = WORDS[i].text;
+  wordCloud.querySelectorAll("[data-word]").forEach(function(b){
+    b.setAttribute("aria-pressed", String(+b.getAttribute("data-word") === i));
+  });
+}
+wordCloud.addEventListener("click", function(e){
+  var btn = e.target.closest("[data-word]"); if(btn) showWord(+btn.getAttribute("data-word"));
+});
+showWord(0);
+
+/* ---------- trend predictor ---------- */
+var PICKS = {
+  loop: [
+    {label:"Steal and defend", score:30, names:["Steal a {thing}", "Steal the {thing}"]},
+    {label:"Grow and harvest", score:27, names:["Grow a {thing}", "Harvest {thing} Tycoon"]},
+    {label:"Roll for rarity", score:28, names:["{thing} RNG", "Roll for {thing}"]},
+    {label:"Fight in an arena", score:26, names:["{thing} Battlegrounds", "{thing} Arena"]},
+    {label:"Build a tycoon", score:25, names:["{thing} Tycoon", "Build a {thing} Empire"]}
+  ],
+  hook: [
+    {label:"Anime powers", score:24, thing:"Anime Blade"},
+    {label:"Brainrot memes", score:23, thing:"Brainrot"},
+    {label:"Cute pets", score:20, thing:"Pocket Pet"},
+    {label:"Ragdoll physics", score:21, thing:"Ragdoll"},
+    {label:"Speed and racing", score:19, thing:"Turbo"}
+  ],
+  social: [
+    {label:"Steal from friends", score:22, why:"stealing from friends creates the clips and rivalries that carried Steal a Brainrot to 25.8M concurrent players"},
+    {label:"Trade rare items", score:20, why:"trading turned Adopt Me! pets into a real economy and keeps players logging in daily to check values"},
+    {label:"Show off outfits", score:18, why:"fashion as identity is the UGC era in one mechanic, and it photographs beautifully for social feeds"},
+    {label:"Co-op boss fights", score:17, why:"co-op gives friend groups a weekly ritual, which is how anime RPGs hold older players for years"},
+    {label:"Leaderboard races", score:15, why:"a visible leaderboard makes every session a small story players want to beat tomorrow"}
+  ]
+};
+var chosen = {loop:0, hook:0, social:0};
+var rollCount = 0;
+function renderPicks(id, group){
+  var el = document.getElementById(id);
+  el.innerHTML = PICKS[group].map(function(p,i){
+    return '<button type="button" class="chip" data-group="' + group + '" data-i="' + i +
+      '" aria-pressed="' + (chosen[group] === i) + '">' + p.label + '</button>';
+  }).join("");
+  el.addEventListener("click", function(e){
+    var btn = e.target.closest("[data-group]"); if(!btn) return;
+    chosen[group] = +btn.getAttribute("data-i");
+    el.querySelectorAll("[data-i]").forEach(function(b){
+      b.setAttribute("aria-pressed", String(+b.getAttribute("data-i") === chosen[group]));
+    });
+  });
+}
+renderPicks("pickLoop","loop"); renderPicks("pickHook","hook"); renderPicks("pickSocial","social");
+document.getElementById("rollBtn").addEventListener("click", function(){
+  rollCount += 1;
+  var loop = PICKS.loop[chosen.loop], hook = PICKS.hook[chosen.hook], social = PICKS.social[chosen.social];
+  var template = loop.names[rollCount % loop.names.length];
+  var name = template.replace("{thing}", hook.thing);
+  var score = Math.min(98, loop.score + hook.score + social.score + 12);
+  var verdict = score >= 85 ? "This is chart-topper material. Ship it before someone else does."
+    : score >= 72 ? "Strong trend energy. The loop and hook are doing the heavy lifting."
+    : "Solid, but it needs a sharper hook to break out of a crowded chart.";
+  document.getElementById("ideaName").textContent = name;
+  document.getElementById("scoreLabel").textContent = "Trend score: " + score + " / 100";
+  document.getElementById("ideaWhy").textContent =
+    "Why it could work: " + loop.label.toLowerCase() + " is a proven loop, " + hook.label.toLowerCase() +
+    " is a proven hook, and " + social.why + ". " + verdict;
+  var box = document.getElementById("ideaBox");
+  box.classList.add("show");
+  var fill = document.getElementById("scoreFill");
+  fill.style.width = "0";
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ fill.style.width = score + "%"; }); });
+});
+</script>
+</body>
+</html>
